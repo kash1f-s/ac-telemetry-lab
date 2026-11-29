@@ -1,13 +1,13 @@
 
 # AC Telemetry Lab
 
-Python tools to record, analyse and visualise lap data from Assetto Corsa,
-built as a learning project. Phase 2 applies the same pipeline to real-car
-OBD-II data from a Toyota Prius+ hybrid.
+Python tools to record, analyse and visualise lap data from Assetto Corsa. A planned Phase 2 will apply the same pipeline to real-car OBD-II data from a Toyota Prius+ hybrid.
+
+Data: BMW M4 GT3 @ Road Atlanta, recorded November 2026;best lap in this session 1:24.813.
 
 ![Dashboard](images/dashboard.png)
 
-Built as a learning project with help from Claude (AI). Claude wrote the shared-memory reader (ac_reader.py), the capture script and the dashboard scaffold; I wrote the analysis functions, the dashboard features and the findings, and did the driving.
+Built as a learning project with help from Claude (AI). Claude wrote the shared-memory reader `ac_reader.py`, the capture script and the dashboard scaffold; I wrote the analysis functions, the dashboard features and the findings, and did the driving.
 
 ## Roadmap
 
@@ -16,8 +16,10 @@ Built as a learning project with help from Claude (AI). Claude wrote the shared-
 - [x] 1b: load and clean the data in pandas, split it into laps
 - [x] 1c: compare two laps (speed, throttle, brake against track position)
 - [x] 1d: Streamlit dashboard
+- [x] Write-up of findings
+- [ ] Lap-time simulator
 - [ ] Phase 2: Prius+ OBD-II logging and analysis
-- [ ] Write-up of findings
+
 
 ## Setup (Windows)
 
@@ -68,7 +70,7 @@ It opens in your browser and loads any recording in `data/raw/`.
 
 **What the data shows:** In corners with track position 0.07, 0.18 and 0.32, I lost 0.3s, 0.4s and 0.6s respectively in lap 4. I gained back 0.6s onto lap 5 after the corner with track position 0.47
 
-**Why:** Lap 4 braked earlier and more gently into 0.07, 0.18 and 0.32, losing about 1.2 s in total. The corner where I lost time in lap 5 was due to a skid, which can be seen by the counter steering angle at position 0.48. Throttle wasn't the problem: in two corners lap 4 reached full throttle slightly earlier, but that couldn't make up for what it lost on entry. Lap 4 won 0.6 s back at 0.47–0.51 because it carried much more speed (about 135 vs 110 km/h). Lap 5 was sliding there and had to counter-steer to catch it; lap 4 didn't.
+**Why:** Lap 4 braked earlier and more gently into 0.07, 0.18 and 0.32, losing about 1.2 s in total. Throttle wasn't the problem: in two corners lap 4 reached full throttle slightly earlier, but that couldn't make up for what it lost on entry. Lap 4 won 0.6 s back at 0.47–0.51 because it carried much more speed (about 135 vs 110 km/h). Lap 5 was sliding there and had to counter-steer to catch it; lap 4 didn't.
 
 **What I'd change as a driver:** I need to brake later into corners like in lap 5, while also making sure I dont lose grip and cause a skid, which would ruin my exit speed and make me lose time.
 
@@ -87,3 +89,9 @@ It opens in your browser and loads any recording in `data/raw/`.
 - The lap counter and track position don't update at the exact same moment, so a few rows sit on the wrong side of the line. `get_lap` removes them.
 - The auto-blip. The throttle spikes during downshifts are the car blipping the throttle itself, not my foot, so they shouldn't be read as driver input.
 - Working out the g-force axes from the data, since AC doesn't label them clearly. Heavy braking showed up on z (about −2 g), and cornering showed up on x. So z is forwards/backwards, x is sideways and y is vertical.
+
+## Next Steps
+
+- Second recording: to get more consistent laps to compare
+- Lap simulator: to see where I can improve my laps
+- Prius+ phase: to see how the hybrid system works (when it engages, disengages etc.)
