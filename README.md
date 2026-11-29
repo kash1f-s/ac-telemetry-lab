@@ -7,6 +7,8 @@ OBD-II data from a Toyota Prius+ hybrid.
 
 ![Dashboard](images/dashboard.png)
 
+Built as a learning project with help from Claude (AI). Claude wrote the shared-memory reader (ac_reader.py), the capture script and the dashboard scaffold; I wrote the analysis functions, the dashboard features and the findings, and did the driving.
+
 ## Roadmap
 
 - [x] Phase 0: set up Python, VS Code, Git
@@ -37,6 +39,14 @@ OBD-II data from a Toyota Prius+ hybrid.
 2. In the terminal: `python capture.py`
 3. Drive, then press Ctrl+C. The CSV appears in `data/raw/`.
 
+## Running the dashboard
+
+With the virtual environment active:
+
+    python -m streamlit run dashboard.py
+
+It opens in your browser and loads any recording in `data/raw/`.
+
 ## Files
 
 | File | Purpose |
@@ -51,7 +61,7 @@ OBD-II data from a Toyota Prius+ hybrid.
 | `data/raw/` | Recorded sessions |
 | `images/` | Screenshots and charts used in this README |
 
-## Findings
+## Findings 
 ### 1. Where lap 4 lost 0.65 s to lap 5
 
 ![Gap chart, lap 4 vs lap 5](images/gap_4_vs_5.png)
@@ -61,3 +71,19 @@ OBD-II data from a Toyota Prius+ hybrid.
 **Why:** Lap 4 braked earlier and more gently into 0.07, 0.18 and 0.32, losing about 1.2 s in total. The corner where I lost time in lap 5 was due to a skid, which can be seen by the counter steering angle at position 0.48. Throttle wasn't the problem: in two corners lap 4 reached full throttle slightly earlier, but that couldn't make up for what it lost on entry. Lap 4 won 0.6 s back at 0.47–0.51 because it carried much more speed (about 135 vs 110 km/h). Lap 5 was sliding there and had to counter-steer to catch it; lap 4 didn't.
 
 **What I'd change as a driver:** I need to brake later into corners like in lap 5, while also making sure I dont lose grip and cause a skid, which would ruin my exit speed and make me lose time.
+
+### 2. Choosing how to compare laps
+
+**Problem:** Time isn't a fair x-axis to use. A lap that is half a second behind has a track position different to the other lap. Therefore corners don't line up. Track position lines up the corners so we can compare the differences in the corners.
+
+**How I found it:** I plotted raw lap time against track position. The difference between the two laps were about 1.3 seconds out of 85 seconds (1.5%). These were indistinguishable from each other.
+
+**Fix:** I used one lap as a reference (the fastest), then comparison lap - reference lap. I used `np.interp` as each lap's samples land at slightly different positions, so it estimates every lap's time at exactly the same points
+
+### 3. Checking the data before trusting it
+
+- In lap 1, track position goes backwards during the spin. `np.interp` needs position to keep increasing; otherwise it gives wrong answers with no error message. The dashboard now checks every lap and skips any that go backwards, with a warning.
+- Laps 1 and 2 were 7–8 s slower (messy laps). Including them squashed the chart so the real differences between laps 3–5 were hard to see, so they're left out of comparisons.
+- The lap counter and track position don't update at the exact same moment, so a few rows sit on the wrong side of the line. `get_lap` removes them.
+- The auto-blip. The throttle spikes during downshifts are the car blipping the throttle itself, not my foot, so they shouldn't be read as driver input.
+- Working out the g-force axes from the data, since AC doesn't label them clearly. Heavy braking showed up on z (about −2 g), and cornering showed up on x. So z is forwards/backwards, x is sideways and y is vertical.
