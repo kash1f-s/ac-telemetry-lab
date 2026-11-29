@@ -6,11 +6,11 @@ OBD-II data from a Toyota Prius+ hybrid.
 
 ## Roadmap
 
-- [ ] Phase 0: set up Python, VS Code, Git
-- [ ] 1a: record laps to CSV (`capture.py`)
-- [ ] 1b: load and clean the data in pandas, split it into laps
-- [ ] 1c: compare two laps (speed, throttle, brake against track position)
-- [ ] 1d: Streamlit dashboard
+- [x] Phase 0: set up Python, VS Code, Git
+- [x] 1a: record laps to CSV (`capture.py`)
+- [x] 1b: load and clean the data in pandas, split it into laps
+- [x] 1c: compare two laps (speed, throttle, brake against track position)
+- [x] 1d: Streamlit dashboard
 - [ ] Phase 2: Prius+ OBD-II logging and analysis
 - [ ] Write-up of findings
 

@@ -97,7 +97,7 @@ for n in others:
         st.warning(f"Lap {n} skipped: its track position goes backwards somewhere, so its gap line can't be trusted.")
         continue
     gap = gap_vs(reference, lap, positions)
-    fig.add_scatter(x=positions, y=gap, mode="lines", name=f"lap {n}")
+    fig.add_scatter(x=positions, y=gap, mode="lines", name=f"lap {n}", line_color=COLOURS[n % len(COLOURS)])
 
 fig.add_hline(y=0, line_dash="dot", annotation_text=f"lap {ref_lap} (reference)")
 fig.update_layout(
@@ -108,17 +108,18 @@ fig.update_layout(
 fig.update_xaxes(range=x_range)
 st.plotly_chart(fig)
 
-# ---------------------------------------------------------------- 
+# ---------------------------------------------------------------- lap time comparison
 st.header("Lap times")
-st.dataframe(times)
+st.dataframe(times, hide_index=True)
 
-# ---------------------------------------------------------------- 
+# ---------------------------------------------------------------- channel comparison
+st.header("Channel comparison")
 channel = st.selectbox("Channel", ["speed_kmh", "throttle", "brake", "steer", "acc_g_x", "acc_g_z"])
 
 fig2 = go.Figure()
 for n in [ref_lap] + others:
     lap = get_lap(df, n)
-    fig2.add_scatter(x=lap["track_pos"], y=lap[channel], mode="lines", name=f"lap {n}")
+    fig2.add_scatter(x=lap["track_pos"], y=lap[channel], mode="lines", name=f"lap {n}", line_color=COLOURS[n % len(COLOURS)])
 fig2.update_layout(xaxis_title="track position", yaxis_title=channel, colorway=COLOURS)
 fig2.update_xaxes(range=x_range)
 st.plotly_chart(fig2)
