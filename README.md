@@ -3,7 +3,7 @@
 
 Python tools to record, analyse and visualise lap data from Assetto Corsa. A planned Phase 2 will apply the same pipeline to real-car OBD-II data from a Toyota Prius+ hybrid.
 
-Data: BMW M4 GT3 @ Road Atlanta, recorded November 2026;best lap in this session 1:24.813.
+Data: BMW M4 GT3 @ Road Atlanta, recorded November 2026; best lap in this session 1:24.813.
 
 ![Dashboard](images/dashboard.png)
 
