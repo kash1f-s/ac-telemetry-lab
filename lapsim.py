@@ -90,8 +90,7 @@ def simulate(lap, car, step=2):
         "dist": dist_grid,
         "limit_kmh": vmax_grid * 3.6,
         "sim_kmh": v_sim * 3.6,
-        "real_kmh": real_grid * 3.6,
-    })
+        "real_kmh": real_grid * 3.6,})
 
 
 def lap_time(sim, column="sim_kmh"):
