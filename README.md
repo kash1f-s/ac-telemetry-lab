@@ -17,7 +17,7 @@ Built as a learning project with help from Claude (AI). Claude wrote the shared-
 - [x] 1c: compare two laps (speed, throttle, brake against track position)
 - [x] 1d: Streamlit dashboard
 - [x] Write-up of findings
-- [ ] Lap-time simulator
+- [x] Lap-time simulator
 - [ ] Phase 2: Prius+ OBD-II logging and analysis
 
 
@@ -58,6 +58,8 @@ It opens in your browser and loads any recording in `data/raw/`.
 | `lapkit.py` | Analysis functions: split a session into laps, time gap between laps, lap times |
 | `explore.ipynb` | Jupyter notebook: step-by-step analysis of a session, with notes |
 | `dashboard.py` | Interactive Streamlit dashboard for comparing laps |
+| `lapsim.py` | Lap-time simulator: prepare a lap, fit the car, simulate, lap time |
+| `lapsim.ipynb` | Notebook that built the simulator step by step (versions 1–5) |
 | `setup_check.py` | Checks your Python setup |
 | `requirements.txt` | Python packages the project needs |
 | `data/raw/` | Recorded sessions |
@@ -89,6 +91,42 @@ It opens in your browser and loads any recording in `data/raw/`.
 - The lap counter and track position don't update at the exact same moment, so a few rows sit on the wrong side of the line. `get_lap` removes them.
 - The auto-blip. The throttle spikes during downshifts are the car blipping the throttle itself, not my foot, so they shouldn't be read as driver input.
 - Working out the g-force axes from the data, since AC doesn't label them clearly. Heavy braking showed up on z (about −2 g), and cornering showed up on x. So z is forwards/backwards, x is sideways and y is vertical.
+
+## Lap-time simulator
+
+This predicts the fastest lap a car can go from a driver's lap. It works best when the driver pushes as fast as possible because it uses the maximum values of lateral acceleration for corners, accelerating and braking. A faster lap from the driver will in turn lead to a faster predicted lap.
+
+It measures the car from one recorded lap (grip, acceleration, braking), maps the
+track's curvature, then works out the fastest possible speed every 2 m using a
+forward sweep (accelerating) and a backward sweep (braking). Code: `lapsim.py`.
+
+![Simulated vs real speed](images/sim_vs_real.png)
+
+| Version | What changed | Simulated lap | Top speed |
+|---|---|---|---|
+| 1 | Constant grip and acceleration | 78.1 s | 300 km/h |
+| 2 | + acceleration depends on speed | 75.1 s | 269 km/h |
+| 3 | + grip depends on speed (downforce) | 77.9 s | 269 km/h |
+| 4 | + friction circle (shared grip) | 80.8 s | 268 km/h |
+| 5 | + braking depends on speed | 80.9 s | 268 km/h |
+| Real lap 5 | | 84.8 s | 266 km/h |
+
+**What each version taught:** Making acceleration depend on speed fixed the top speed (269 vs my 266 km/h), but made the lap faster, which exposed a second error: the model was using too much grip in slow corners. Adding downforce fixed that, and the friction circle (not being able to brake and turn fully at once) was the biggest single improvement, adding 2.9 s.
+
+### Where my 3.6 s goes
+
+![Time lost by section](images/time_lost_by_section.png)
+
+Adding up the time lost every 2 m and grouping it into 200 m sections shows where the 3.6 s goes. The three biggest losses are at 3600–3800 m (~0.91 of the lap, 0.50 s), 200–400 m (~0.07, 0.42 s) and 2000–2200 m (~0.52, 0.36 s). The last two are the same corners Finding 1 picked out by comparing laps 4 and 5, so two independent methods agree.
+
+The simulator also found a corner the lap comparison couldn't, because laps 4 and 5 were equally slow there. At ~0.91 my braking and minimum speed almost match the simulator (85 vs 90 km/h); the loss is on the exit, where I stayed on 40–80% throttle for about 140 m and then lifted again before the next straight. Part of that gap may be the model, since there's no full-throttle data below 108 km/h.
+
+### Limitations
+
+- It uses the line I drove, not the ideal line.
+- It learns the car from my driving, so grip is only as high as I pushed it.
+- No full-throttle data below 108 km/h, so slow-exit acceleration is extrapolated.
+- The track is treated as flat (Road Atlanta has big elevation changes).
 
 ## Next Steps
 
