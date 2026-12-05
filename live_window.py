@@ -94,9 +94,9 @@ def main():
     root = tk.Tk()
     root.title("Delta")
     root.attributes("-topmost", True)              # stay above the game
-    big = tk.Label(root, text="--", font=("Arial", 72), bg="black", fg="white", width=6)
+    big = tk.Label(root, text="--", font=("Arial", 35), bg="black", fg="white", width=6)
     big.pack()
-    small = tk.Label(root, text="", font=("Arial", 14), bg="black", fg="white")
+    small = tk.Label(root, text="", font=("Arial", 10), bg="black", fg="white")
     small.pack(fill="x")
 
     count = 0
