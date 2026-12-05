@@ -33,19 +33,27 @@ with ACReader() as reader:
     laps_seen = graphics.completedLaps
     lap_pos = []        # create empty list
     lap_t = []
+    lap_valid = True
     while True:
         physics, graphics = reader.read()
         if graphics.status == STATUS_LIVE:
+            if physics.numberOfTyresOut == 4:
+                lap_valid = False
             if graphics.completedLaps != laps_seen:
                 new_time = graphics.iLastTime / 1000
                 print(f"Lap done: {new_time:.3f} s")
+                if lap_valid:
+                     print("valid")
+                else:
+                     print("invalid")
                 new_ref = make_ref(lap_pos, lap_t)
-                if new_time < best_time and new_ref is not None:
+                if new_time < best_time and new_ref is not None and lap_valid:
                     best_time = new_time
                     ref = new_ref
                     print("New reference lap!")
                 lap_pos = []
                 lap_t = []
+                lap_valid = True
                 laps_seen = graphics.completedLaps
             count += 1      #add 1 time each time round
             pos = graphics.normalizedCarPosition
