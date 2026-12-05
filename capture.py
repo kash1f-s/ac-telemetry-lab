@@ -36,6 +36,7 @@ COLUMNS = [
     "acc_g_y",
     "acc_g_z",
     "tyres_out", # wheels off the track (0 to 4)
+    "last_lap_ms",  # official time of the previous lap (AC's own timing)
 ]
 
 
@@ -85,6 +86,7 @@ def main():
                         round(physics.accG[1], 3),
                         round(physics.accG[2], 3),
                         physics.numberOfTyresOut,
+                        graphics.iLastTime,
                     ])
                     rows += 1
                     if rows % 250 == 0:
